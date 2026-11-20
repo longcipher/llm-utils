@@ -8,6 +8,7 @@ repository = { workspace = true }
 keywords = ["llm", "text-processing", "html", "nlp", "text-extraction"]
 categories = ["text-processing", "web-programming", "parsing"]
 readme = "README.md"
+rust-version.workspace = true
 
 [dependencies]
 dom_smoothie = { workspace = true }
@@ -17,3 +18,8 @@ linkify = { workspace = true }
 regex = { workspace = true }
 unicode-segmentation = { workspace = true }
 url = { workspace = true }
+
+# This crate deliberately does not inherit the workspace lint table.
+# An empty `[lints]` table is Cargo 1.100's explicit opt-out; it keeps
+# `cargo::missing_lints_inheritance` quiet without changing lints.
+[lints]

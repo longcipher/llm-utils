@@ -3,8 +3,7 @@ version = "0.1.1"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/longcipher/llm-utils"
-keywords = []
-categories = []
+rust-version = "1.100"
 
 [workspace]
 members = ["crates/*"]
@@ -12,22 +11,15 @@ exclude = [".github/"]
 resolver = "3"
 
 [workspace.dependencies]
-clap = "4.6.1"
-config = "0.15.23"
 derive_builder = "0.20.2"
 dom_smoothie = "0.17.0"
 eyre = "0.6.12"
 html2text = "0.17.1"
 linkify = "0.11.0"
-proptest = "1.11.0"
 quick-xml = "0.40.1"
 regex = "1.12.3"
 serde = "1.0.228"
 thiserror = "2.0.18"
-tokio = "1.52.3"
-tracing = "0.1.44"
-tracing-subscriber = "0.3.23"
-unicode-properties = "0.1.4"
 unicode-segmentation = "1.13.2"
 url = "2.5.8"
 
@@ -198,9 +190,15 @@ missing_docs = "warn"
 rust_2018_idioms = { level = "deny", priority = -1 }
 unreachable_pub = "warn"
 unused_must_use = "deny"
+raw_borrows_via_references = "warn"
 
 [workspace.lints.rustdoc]
 all = "warn"
+
+# Cargo's own lint system (shipped in 1.100): the only unused-dependency
+# check. It runs as part of a normal all-targets `cargo check`/`clippy`.
+[workspace.lints.cargo]
+unused_dependencies = "warn"
 
 [profile.dev]
 opt-level = 1

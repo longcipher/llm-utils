@@ -40,18 +40,21 @@ temp file and run `cargo mutants --in-diff <diff-file>` for that file only, with
 60 mutants / 300 s. Never add a whole-repo mutation recipe: `just check-mutation-scope` fails
 `just lint` when an unbounded mutation command appears in a build or CI file.
 
-`just lint` is exactly the tool set CI installs: `typos`, `rumdl`, `taplo fmt --check`, `cargo +nightly fmt --check`, `cargo +nightly clippy --all -- -D warnings`, `cargo machete`.
+`just lint` is exactly the tool set CI installs: `typos`, `rumdl`, `taplo fmt --check`, `cargo +nightly fmt --check`, `cargo +nightly clippy --all -- -D warnings`.
 
 ## Workspace rules
 
 - Never hand-type dependency versions. Add per-crate deps with `cargo add <crate> -p <crate>`. Shared deps go into root `[workspace.dependencies]` (numeric versions only, no default features) and are referenced with `dep = { workspace = true }`.
-- Sub-crates inherit `version`/`edition`/`license`/`repository` via `workspace = true` and must set `[lints] workspace = true`.
+- Sub-crates inherit `version`/`edition`/`license`/`repository`/`rust-version` via `workspace = true`. They declare an empty `[lints]` table, which is Cargo 1.100's explicit opt-out: the workspace lint table is not inherited, so the crates keep their current lint surface.
 - TOML formatting and ordering is `taplo` (CI installs `taplo-cli`, not `cargo-sort`); `.taplo.toml` already defines the dependency-block ordering rules. Do not introduce `cargo sort` here.
-- Unused-dependency detection is `cargo machete` (CI installs `cargo-machete`, not `cargo-shear`). Do not introduce `cargo shear` here.
+- Unused-dependency detection is Cargo's native `unused_dependencies` lint. Do not reintroduce a third-party checker here.
 - There is no `rust-toolchain.toml`; CI installs a nightly toolchain, so use `cargo +nightly fmt` and `cargo +nightly clippy` exactly as the Justfile does.
 - `allow_attributes` is `deny`: a bare `#[allow(...)]` is a hard compile error. The same is true for `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented`, `print_stdout` and `print_stderr`.
-- There is no property-test framework wired up. `proptest` sits unused in `[workspace.dependencies]`; if you add property tests, add it to the crate that owns the logic so it runs in the ordinary `cargo test` path.
+- There is no property-test framework wired up. If you add property tests, add `proptest` to the crate that owns the logic so it runs in the ordinary `cargo test` path.
 - `just bdd` is a placeholder: no BDD harness is configured. Do not add scenario runners without an agreed format.
+- Workspace MSRV is Rust 1.100. Prefer newly stabilized features and APIs over older workarounds; do not add feature gates for anything already stable in 1.100.
+- `[workspace.lints.cargo]` enables Cargo's native `unused_dependencies` lint, the only unused-dependency check; do not reintroduce a third-party checker. Its level is `warn`, and `.cargo/config.toml` sets `build.warnings = "deny"`, so a finding fails the gate.
+- `.cargo/config.toml` sets resolver `incompatible-rust-versions = "fallback"` (MSRV-aligned resolution) and `registry.global-min-publish-age = "5 days"` (Rust 1.100 dependency cooldown); keep both.
 
 ## Dependency choices
 

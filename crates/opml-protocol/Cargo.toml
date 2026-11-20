@@ -8,9 +8,15 @@ repository = { workspace = true }
 keywords = ["opml", "xml", "rss", "parser", "outliner"]
 categories = ["parsing", "encoding"]
 readme = "README.md"
+rust-version.workspace = true
 
 [dependencies]
 derive_builder = { workspace = true }
 quick-xml = { workspace = true, features = ["serialize"] }
 serde = { workspace = true, features = ["derive"] }
 thiserror = { workspace = true }
+
+# This crate deliberately does not inherit the workspace lint table.
+# An empty `[lints]` table is Cargo 1.100's explicit opt-out; it keeps
+# `cargo::missing_lints_inheritance` quiet without changing lints.
+[lints]
